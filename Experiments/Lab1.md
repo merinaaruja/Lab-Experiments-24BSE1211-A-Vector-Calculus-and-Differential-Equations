@@ -57,8 +57,7 @@ Write and execute foundational Python programs demonstrating: (1) Hello World, (
 # Student Identification Seed (Enter last 2 digits of your Roll Number)
 ROLL_SEED = 42  # Modify this value (e.g., 01 to 99)
 
-# 1. Hello World
-print("1. Hello, World!")
+# 1. Welcome to Computational Mathematics
 print("Welcome to Computational Mathematics")
 
 # 2. Basic Arithmetic Operations
