@@ -1,152 +1,565 @@
-## Experiment 3: Evaluating Gradient of a Scalar Field and Visualize (CO1)
+
+## Experiment 3: Evaluating and Visualizing the Gradient of a Scalar Field (CO1)
 
 ### Aim
-Compute the gradient of a scalar field and visualize.
+Evaluate the gradient of scalar fields using symbolic and numerical computational techniques and visualize the corresponding gradient vector fields using Python. Understand the geometrical interpretation of the gradient and explore its applications in various engineering branches.
 
 ### Theory & Computational Context
 
-* **Analytical Formulation:** Given a differentiable scalar field $f(x, y, z)$, the **gradient** $\nabla f$ is a vector field pointing in the direction of the maximum rate of increase of $f$, and is orthogonal to the level surfaces $f(x, y, z) = c$:
-  $$\nabla f = \frac{\partial f}{\partial x}\mathbf{i} + \frac{\partial f}{\partial y}\mathbf{j} + \frac{\partial f}{\partial z}\mathbf{k}$$
-  In heat transfer, heat flux follows $\mathbf{q} = -k\nabla T$, and in electrostatics, the electric field is the negative potential gradient $\mathbf{E} = -\nabla V$.
-* **Computational Bridge (CO1):** Symbolically, `SymPy` computes exact partial derivatives `[sp.diff(f, var) for var in (x, y, z)]`. Numerically, on a discrete meshgrid with step spacing $h$, partial derivatives are approximated via the second-order **Central Finite-Difference Stencil** (`np.gradient`):
-  $$\frac{\partial f}{\partial x}\bigg|_{(x_i, y_j)} \approx \frac{f(x_i + h, y_j) - f(x_i - h, y_j)}{2h} + O(h^2)$$
+* **Scalar Fields:** A scalar field is a function that assigns a scalar value to every point in a region of space. Examples include temperature distribution in a metal plate, electric potential in an electrical region, pressure distribution in a fluid and elevation of a geographical surface. A two-dimensional scalar field is represented as:
+
+\[
+f(x,y)
+\]
+
+A three-dimensional scalar field is represented as:
+
+\[
+f(x,y,z)
+\]
+
+* **Gradient of a Scalar Field:** The gradient of a differentiable scalar field is a vector field that indicates the direction and rate of the maximum increase of the scalar function. For a three-dimensional scalar field \(f(x,y,z)\), the gradient is defined as:
+
+\[
+\nabla f =
+\frac{\partial f}{\partial x}\hat{i}
++\frac{\partial f}{\partial y}\hat{j}
++\frac{\partial f}{\partial z}\hat{k}
+\]
+
+For a two-dimensional scalar field \(f(x,y)\):
+
+\[
+\nabla f =
+\frac{\partial f}{\partial x}\hat{i}
++\frac{\partial f}{\partial y}\hat{j}
+\]
+
+The magnitude of the gradient represents the maximum rate of change of the scalar field, while its direction indicates the direction of the steepest increase.
+
+* **Geometrical Interpretation:** The gradient vector is perpendicular to the level curves or level surfaces of a scalar field. It points in the direction of maximum increase of the function. For example, consider:
+
+\[
+f(x,y)=x^2+y^2
+\]
+
+Its gradient is:
+
+\[
+\nabla f=2x\hat{i}+2y\hat{j}
+\]
+
+The gradient vectors point radially outward from the origin. This can be visualized using contour plots and vector arrows.
+
+* **Computational Bridge:** `SymPy` is used to calculate exact partial derivatives of scalar functions using `sp.diff()`. `NumPy` is used to generate coordinate grids and evaluate the gradient components numerically. The `np.gradient()` function approximates partial derivatives using finite differences. `Matplotlib` provides contour plots and vector plots for visualizing scalar fields and their gradients.
+
+* **Engineering Applications:** The gradient has several important engineering applications:
+
+  1. **Electronics and Communication Engineering:** The electric field is related to the negative gradient of electric potential:
+
+\[
+\vec{E}=-\nabla V
+\]
+
+  2. **Mechanical Engineering:** Heat flows in the direction opposite to the temperature gradient. According to Fourier's law of heat conduction:
+
+\[
+\vec{q}=-k\nabla T
+\]
+
+where \(k\) is the thermal conductivity.
+
+  3. **Computer Science Engineering:** Gradient-based optimization techniques use the gradient of a cost function to identify the direction in which the function increases most rapidly. The negative gradient is used in methods such as gradient descent to minimize the cost function.
 
 ### Algorithm
-* **Step 1:** Import the libraries `Numpy`, `Sympy`, and `Matplotlib`.
-* **Step 2:** Define the symbolic coordinate variables `x, y, z`.
-* **Step 3:** Define the scalar field $f(x, y, z)$.
-* **Step 4:** Compute the symbolic gradient vector $\nabla f = \left[\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}, \frac{\partial f}{\partial z}\right]$.
-* **Step 5:** Define a 2D meshgrid of points $(X, Y)$ where you want to evaluate the gradient.
-* **Step 6:** Initialize arrays $(U, V)$ to store the gradient components.
-* **Step 7:** Evaluate the gradient components across the grid (and verify against the numerical central finite-difference gradient).
-* **Step 8:** Plot the gradient vectors using `matplotlib` (`ax.quiver`).
+
+* **Step 1:** Import the NumPy, SymPy and Matplotlib libraries.
+* **Step 2:** Define symbolic coordinate variables `x`, `y` and `z` using SymPy.
+* **Step 3:** Define a scalar field \(f(x,y,z)\).
+* **Step 4:** Calculate the partial derivatives with respect to each coordinate using `sp.diff()`.
+* **Step 5:** Form the gradient vector using the calculated partial derivatives.
+* **Step 6:** Generate a two-dimensional coordinate grid using `np.meshgrid()` and select the plane \(z=0\).
+* **Step 7:** Convert the symbolic gradient expressions into numerical functions using `sp.lambdify()`.
+* **Step 8:** Evaluate the gradient components at the grid points.
+* **Step 9:** Visualize the scalar field using `contourf()` and its gradient using `quiver()`.
+* **Step 10:** Compare the analytical gradient with the numerical approximation obtained using `np.gradient()`.
 
 ### Case
-Find the gradient of the scalar field $f = x^2 + y^2 + z^2$ and plot the gradient field in the $z = 0$ plane over $[-10, 10] \times [-10, 10]$.
+
+Find and visualize the gradient of the scalar field:
+
+\[
+f(x,y,z)=x^2+y^2+z^2
+\]
+
+over the region \(-5\leq x\leq5\), \(-5\leq y\leq5\), considering the plane \(z=0\).
+
+The analytical gradient is:
+
+\[
+\nabla f=2x\hat{i}+2y\hat{j}+2z\hat{k}
+\]
+
+In the plane \(z=0\):
+
+\[
+\nabla f=2x\hat{i}+2y\hat{j}
+\]
 
 ```{pyodide-python}
-import sympy as sp
 import numpy as np
+import sympy as sp
 import matplotlib.pyplot as plt
 
-# Step 2 & 3: Define the symbols and the scalar field
+# ==========================================
+# 1. DEFINE THE SCALAR FIELD
+# ==========================================
+
 x, y, z = sp.symbols('x y z')
-scalar_field = x**2 + y**2 + z**2
 
-# Step 4: Compute the gradient symbolically
-gradient = sp.Matrix([sp.diff(scalar_field, var) for var in (x, y, z)])
-print("=== THEORY CHECKPOINT: BASE CASE ===")
-print("Scalar Field f(x,y,z):", scalar_field)
-print("Symbolic Gradient grad(f):", list(gradient))
+f = x**2 + y**2 + z**2
 
-# Step 5, 6 & 7: Define a grid of points and evaluate gradient components (z = 0 plane)
-x_vals = np.linspace(-10, 10, 20)
-y_vals = np.linspace(-10, 10, 20)
-z_val = 0.0
-X, Y = np.meshgrid(x_vals, y_vals)
+print("SCALAR FIELD")
+print("f(x,y,z) =", f)
 
-grad_func = sp.lambdify((x, y, z), list(gradient), 'numpy')
-U, V, W = grad_func(X, Y, z_val)
+# ==========================================
+# 2. CALCULATE THE GRADIENT SYMBOLICALLY
+# ==========================================
 
-# CO1 Numerical Verifier: 2D Central Finite-Difference Gradient
-dy = y_vals[1] - y_vals[0]
-dx = x_vals[1] - x_vals[0]
-df_dy_num, df_dx_num = np.gradient(X**2 + Y**2, dy, dx)
-interior_err = np.max(np.abs(U[1:-1, 1:-1] - df_dx_num[1:-1, 1:-1]))
-print(f"Numerical Finite-Difference Interior Max Error: {interior_err:.6e}")
+df_dx = sp.diff(f, x)
+df_dy = sp.diff(f, y)
+df_dz = sp.diff(f, z)
 
-# Step 8: Plot the gradient vectors using matplotlib
-fig, ax = plt.subplots(figsize=(6, 4.8))
-cp = ax.contourf(X, Y, X**2 + Y**2, levels=15, cmap='YlGnBu', alpha=0.55)
-plt.colorbar(cp, ax=ax, label='f(x, y, 0)')
-ax.quiver(X, Y, U, V, color='darkred')
-ax.set_xlabel('X'); ax.set_ylabel('Y')
-ax.set_title('Gradient Vectors of the Scalar Field f = x^2 + y^2 + z^2')
-ax.axis('equal')
-plt.tight_layout()
+gradient = [df_dx, df_dy, df_dz]
+
+print("\nGRADIENT OF THE SCALAR FIELD")
+print("df/dx =", df_dx)
+print("df/dy =", df_dy)
+print("df/dz =", df_dz)
+
+# ==========================================
+# 3. GENERATE THE COORDINATE GRID
+# ==========================================
+
+x_values = np.linspace(-5, 5, 15)
+y_values = np.linspace(-5, 5, 15)
+
+X, Y = np.meshgrid(x_values, y_values)
+
+# Consider the plane z = 0
+Z = 0
+
+# ==========================================
+# 4. EVALUATE THE GRADIENT NUMERICALLY
+# ==========================================
+
+grad_function = sp.lambdify(
+    (x, y, z), gradient, 'numpy'
+)
+
+U, V, W = grad_function(X, Y, Z)
+
+# Evaluate the scalar field
+f_function = sp.lambdify(
+    (x, y, z), f, 'numpy'
+)
+
+F = f_function(X, Y, Z)
+
+print("\nGradient evaluated at the origin:")
+print("df/dx =", U[7, 7])
+print("df/dy =", V[7, 7])
+
+# ==========================================
+# 5. NUMERICAL VERIFICATION
+# ==========================================
+
+dy = y_values[1] - y_values[0]
+dx = x_values[1] - x_values[0]
+
+dF_dy, dF_dx = np.gradient(F, dy, dx)
+
+error = np.max(
+    np.abs(U[1:-1, 1:-1] - dF_dx[1:-1, 1:-1])
+)
+
+print("\nNUMERICAL VERIFICATION")
+print("Maximum interior error in df/dx =", error)
+
+# ==========================================
+# 6. VISUALIZATION OF THE GRADIENT
+# ==========================================
+
+plt.figure(figsize=(8, 6))
+
+contour = plt.contourf(
+    X, Y, F,
+    levels=20,
+    cmap='viridis'
+)
+
+plt.colorbar(contour, label='Scalar Field f(x,y,0)')
+
+plt.quiver(
+    X, Y, U, V,
+    color='red'
+)
+
+plt.xlabel("X-axis")
+plt.ylabel("Y-axis")
+
+plt.title("Gradient of f(x,y,z) = x² + y² + z²")
+
+plt.axis('equal')
+plt.grid(True)
+
 plt.show()
 ```
-
-### Result and Discussion
-Evaluated the gradient of the scalar field $f = x^2 + y^2 + z^2$ using `SymPy` as $(2x, 2y, 2z)$. Identified it as a vector field, verified it numerically via central finite differences, and plotted the vector field using `NumPy` and `Matplotlib` libraries.
 
 ### Application Problems
 
-#### Application Problem 1: Temperature Distribution in a Metal Plate
+#### Application Problem 1: Temperature Distribution in a Metal Plate (Mechanical Engineering)
+
 **Problem Statement:**
-Consider a thin metal plate with uniform thickness. The temperature distribution across the plate is described by a scalar field $T(x,y)$, where $T$ is the temperature at the point $(x, y)$ on the plate. The temperature distribution is given by the function:
-$$T(x,y) = 100e^{-\frac{x^2+y^2}{2}}$$
-where the temperature is measured in degrees Celsius and the coordinates $x$ and $y$ are measured in meters.
 
-* **(i)** Determine the temperature gradient $\nabla T(x,y)$, which describes the rate and direction of the most rapid temperature increase at any point $(x, y)$ on the plate.
-* **(ii)** Compute and visualize the temperature distribution $T(x,y)$ over a specified region of the plate.
-* **(iii)** Compute and visualize the temperature gradient $\nabla T(x,y)$ over the same region of the plate.
+Consider a thin metal plate whose temperature distribution is described by the scalar field:
 
-#### Application Problem 2: Electric Potential Distribution in a Region
-**Problem Statement:**
-Consider a two-dimensional region with a static electric field. The electric potential $V(x,y)$ in this region is given by a scalar field that describes the potential at any point $(x,y)$. The electric potential distribution is given by the function:
-$$V(x,y) = V_0 e^{-\frac{x^2+y^2}{2a^2}}$$
-where $V_0$ is the maximum potential at the origin $(0,0)$, and $a$ is a characteristic length scale.
+\[
+T(x,y)=100e^{-\frac{x^2+y^2}{2}}
+\]
 
-* **(i)** Determine the electric field $\mathbf{E}$, which is the negative gradient of the electric potential $-\nabla V$, at any point $(x,y)$ in the region.
-* **(ii)** Compute and visualize the electric potential distribution $V(x,y)$ over a specified region.
-* **(iii)** Compute and visualize the electric field $\mathbf{E}(x,y)$ over the same region.
+where \(T\) is the temperature in degrees Celsius and \(x,y\) represent the coordinates in metres.
+
+* **(i)** Determine the temperature gradient \(\nabla T(x,y)\).
+* **(ii)** Visualize the temperature distribution using a contour plot.
+* **(iii)** Visualize the temperature gradient using a vector plot.
+* **(iv)** Identify the direction of maximum temperature increase and explain the direction of heat flow.
 
 ```{pyodide-python}
-x, y, V0, a = sp.symbols('x y V0 a', positive=True)
+import numpy as np
+import sympy as sp
+import matplotlib.pyplot as plt
 
-# (i) Symbolic Derivations for Application Problems 1 & 2
-T_sym = 100 * sp.exp(-(x**2 + y**2) / 2)
-grad_T_sym = [sp.diff(T_sym, x), sp.diff(T_sym, y)]
+# Define symbolic variables
+x, y = sp.symbols('x y')
 
-V_sym = V0 * sp.exp(-(x**2 + y**2) / (2 * a**2))
-E_sym = [-sp.diff(V_sym, x), -sp.diff(V_sym, y)]  # E = -grad(V)
+# Temperature distribution
+T = 100 * sp.exp(-(x**2 + y**2)/2)
 
-print("=== APPLICATION PROBLEMS THEORY CHECKPOINTS ===")
-print("Problem 1 (i) Temperature Gradient grad(T):", grad_T_sym)
-print("Problem 2 (i) Electric Field E = -grad(V) :", E_sym)
+# Calculate gradient
+grad_T = [
+    sp.diff(T, x),
+    sp.diff(T, y)
+]
 
-# Parameterized Numerical Evaluation (Seeded by Roll Number)
-V0_val = 100.0 + (ROLL_SEED % 25)
-a_val = 1.5 + (ROLL_SEED % 4) * 0.25
+print("Temperature Distribution:")
+print(T)
 
-V_concrete = V_sym.subs({V0: V0_val, a: a_val})
-E_concrete = [expr.subs({V0: V0_val, a: a_val}) for expr in E_sym]
+print("\nTemperature Gradient:")
+print("dT/dx =", grad_T[0])
+print("dT/dy =", grad_T[1])
 
-T_func = sp.lambdify((x, y), T_sym, 'numpy')
-gradT_func = sp.lambdify((x, y), grad_T_sym, 'numpy')
-V_func = sp.lambdify((x, y), V_concrete, 'numpy')
-E_func = sp.lambdify((x, y), E_concrete, 'numpy')
+# Convert symbolic expressions into numerical functions
+T_func = sp.lambdify((x, y), T, 'numpy')
+grad_func = sp.lambdify((x, y), grad_T, 'numpy')
 
-# Central Difference Numerical Verifier at test point (x0, y0) = (1.0, -0.5)
-h_step = 1e-4
-x0, y0 = 1.0, -0.5
-dT_dx_fd = (T_func(x0 + h_step, y0) - T_func(x0 - h_step, y0)) / (2 * h_step)
-dT_dx_ex, dT_dy_ex = gradT_func(x0, y0)
-print(f"Finite-Difference Check at (1.0, -0.5): Exact dT/dx = {dT_dx_ex:.6f} | FD = {dT_dx_fd:.6f}")
+# Generate coordinate grid
+values = np.linspace(-3, 3, 20)
+X, Y = np.meshgrid(values, values)
 
-# (ii) & (iii) Side-by-Side Visualization of Scalar Distributions & Vector Fields
-grid_xy = np.linspace(-3, 3, 18)
-Xg, Yg = np.meshgrid(grid_xy, grid_xy)
-Tx, Ty = gradT_func(Xg, Yg)
-Ex, Ey = E_func(Xg, Yg)
+# Evaluate temperature and gradient
+Temp = T_func(X, Y)
+U, V = grad_func(X, Y)
 
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5))
+# Visualize temperature distribution and gradient
+plt.figure(figsize=(8, 6))
 
-c1 = ax1.contourf(Xg, Yg, T_func(Xg, Yg), levels=18, cmap='inferno', alpha=0.85)
-plt.colorbar(c1, ax=ax1, label='T(x,y) [°C]')
-ax1.quiver(Xg, Yg, Tx, Ty, color='white')
-ax1.set_title(r'Problem 1: Thermal Plate $T(x,y)$ & $\nabla T$')
-ax1.set_xlabel('x (m)'); ax1.set_ylabel('y (m)'); ax1.axis('equal')
+contour = plt.contourf(
+    X, Y, Temp,
+    levels=20,
+    cmap='inferno'
+)
 
-c2 = ax2.contourf(Xg, Yg, V_func(Xg, Yg), levels=18, cmap='viridis', alpha=0.85)
-plt.colorbar(c2, ax=ax2, label='V(x,y) [Volts]')
-ax2.quiver(Xg, Yg, Ex, Ey, color='white')
-ax2.set_title(f'Problem 2: Potential V(x,y) & Electric Field E = -grad V (a={a_val})')
-ax2.set_xlabel('x (m)'); ax2.set_ylabel('y (m)'); ax2.axis('equal')
+plt.colorbar(contour, label='Temperature (°C)')
 
-plt.tight_layout()
+plt.quiver(
+    X, Y, U, V,
+    color='white'
+)
+
+plt.xlabel("X (m)")
+plt.ylabel("Y (m)")
+plt.title("Temperature Distribution and Gradient")
+
+plt.axis('equal')
+plt.grid(True)
+
 plt.show()
 ```
-Link to collab file:[Collab file](https://colab.research.google.com/drive/1uHTL_ryndvHhWk1HcFkg4X6mcgAwi449?usp=sharing)
 
+#### Application Problem 2: Electric Potential Distribution (Electronics and Communication Engineering)
+
+**Problem Statement:**
+
+Consider a two-dimensional region in which the electric potential is represented by:
+
+\[
+V(x,y)=V_0e^{-\frac{x^2+y^2}{2a^2}}
+\]
+
+where \(V_0\) is the maximum electric potential at the origin and \(a\) is a characteristic length parameter.
+
+The electric field is related to the electric potential by:
+
+\[
+\vec{E}=-\nabla V
+\]
+
+* **(i)** Determine the partial derivatives of the electric potential with respect to \(x\) and \(y\).
+* **(ii)** Calculate the electric field components.
+* **(iii)** Visualize the electric potential distribution using a contour plot.
+* **(iv)** Visualize the electric field using a vector plot and identify its direction.
+
+```{pyodide-python}
+import numpy as np
+import sympy as sp
+import matplotlib.pyplot as plt
+
+# Define symbolic variables
+x, y, V0, a = sp.symbols('x y V0 a', positive=True)
+
+# Electric potential
+V = V0 * sp.exp(-(x**2 + y**2)/(2*a**2))
+
+# Calculate electric field E = -grad(V)
+Ex = -sp.diff(V, x)
+Ey = -sp.diff(V, y)
+
+print("Electric Potential:")
+print(V)
+
+print("\nElectric Field Components:")
+print("Ex =", Ex)
+print("Ey =", Ey)
+
+# Assign numerical values
+V0_value = 100
+a_value = 2
+
+# Convert symbolic expressions into numerical functions
+V_func = sp.lambdify(
+    (x, y, V0, a), V, 'numpy'
+)
+
+E_func = sp.lambdify(
+    (x, y, V0, a), (Ex, Ey), 'numpy'
+)
+
+# Generate coordinate grid
+values = np.linspace(-5, 5, 20)
+X, Y = np.meshgrid(values, values)
+
+# Evaluate potential and electric field
+Potential = V_func(X, Y, V0_value, a_value)
+
+U, W = E_func(X, Y, V0_value, a_value)
+
+# Visualize electric potential and electric field
+plt.figure(figsize=(8, 6))
+
+contour = plt.contourf(
+    X, Y, Potential,
+    levels=20,
+    cmap='viridis'
+)
+
+plt.colorbar(contour, label='Electric Potential (V)')
+
+plt.quiver(
+    X, Y, U, W,
+    color='white'
+)
+
+plt.xlabel("X-axis")
+plt.ylabel("Y-axis")
+
+plt.title("Electric Potential and Electric Field")
+
+plt.axis('equal')
+plt.grid(True)
+
+plt.show()
+```
+
+#### Application Problem 3: Gradient-Based Optimization (Computer Science Engineering)
+
+**Problem Statement:**
+
+In optimization problems, a cost function is used to measure the error or performance of a system. Gradient descent is an optimization technique that updates variables in the direction opposite to the gradient to minimize the cost function.
+
+Consider the cost function:
+
+\[
+J(x,y)=x^2+y^2
+\]
+
+The gradient is:
+
+\[
+\nabla J=2x\hat{i}+2y\hat{j}
+\]
+
+The gradient descent update equations are:
+
+\[
+x_{n+1}=x_n-\alpha\frac{\partial J}{\partial x}
+\]
+
+\[
+y_{n+1}=y_n-\alpha\frac{\partial J}{\partial y}
+\]
+
+where \(\alpha\) is the learning rate.
+
+* **(i)** Calculate the gradient of the cost function using SymPy.
+* **(ii)** Implement the gradient descent algorithm using Python.
+* **(iii)** Visualize the cost function using a contour plot.
+* **(iv)** Plot the sequence of points generated by the gradient descent algorithm and observe how the solution approaches the minimum.
+
+```{pyodide-python}
+import numpy as np
+import sympy as sp
+import matplotlib.pyplot as plt
+
+# Define symbolic variables
+x, y = sp.symbols('x y')
+
+# Define cost function
+J = x**2 + y**2
+
+# Calculate gradient
+dJ_dx = sp.diff(J, x)
+dJ_dy = sp.diff(J, y)
+
+print("Cost Function:", J)
+print("Gradient:", [dJ_dx, dJ_dy])
+
+# Convert gradient into numerical functions
+grad_func = sp.lambdify((x, y), [dJ_dx, dJ_dy], 'numpy')
+
+# Initial point and learning rate
+x_current = 4.0
+y_current = 3.0
+learning_rate = 0.1
+
+# Store iteration points
+path = [(x_current, y_current)]
+
+# Gradient descent iterations
+for i in range(20):
+
+    gx, gy = grad_func(x_current, y_current)
+
+    x_current = x_current - learning_rate * gx
+    y_current = y_current - learning_rate * gy
+
+    path.append((x_current, y_current))
+
+path = np.array(path)
+
+print("\nFinal Point:", path[-1])
+print("Minimum Cost:", J.subs({
+    x: path[-1, 0],
+    y: path[-1, 1]
+}))
+
+# Generate contour plot
+values = np.linspace(-5, 5, 100)
+X, Y = np.meshgrid(values, values)
+
+Z = X**2 + Y**2
+
+plt.figure(figsize=(8, 6))
+
+contour = plt.contourf(
+    X, Y, Z,
+    levels=25,
+    cmap='viridis'
+)
+
+plt.colorbar(contour, label='Cost Function J(x,y)')
+
+# Plot gradient descent path
+plt.plot(
+    path[:, 0],
+    path[:, 1],
+    'ro-',
+    label='Gradient Descent Path'
+)
+
+plt.scatter(0, 0, color='white', marker='*',
+            s=120, label='Minimum')
+
+plt.xlabel("X")
+plt.ylabel("Y")
+plt.title("Gradient Descent Optimization")
+
+plt.legend()
+plt.grid(True)
+
+plt.show()
+```
+
+### Additional Exercises
+
+1. Find the gradient of the scalar field:
+
+\[
+f(x,y)=3x^2+2y^2
+\]
+
+Visualize the gradient vector field using Python.
+
+2. Calculate and visualize the gradient of:
+
+\[
+f(x,y)=x^2-y^2
+\]
+
+Observe the direction of the gradient vectors in different regions.
+
+3. Find the gradient of the three-dimensional scalar field:
+
+\[
+f(x,y,z)=x^2+y^2+z^2
+\]
+
+Evaluate the gradient at the point \((1,2,3)\).
+
+4. Consider the temperature distribution:
+
+\[
+T(x,y)=50e^{-(x^2+y^2)}
+\]
+
+Determine and visualize the temperature gradient.
+
+5. Given the electric potential:
+
+\[
+V(x,y)=x^2+y^2
+\]
+
+Determine the electric field \(\vec{E}=-\nabla V\) and visualize it.
+
+6. Consider the cost function:
+
+\[
+J(x,y)=x^2+2y^2
+\]
+
+Calculate its gradient and implement a simple gradient descent algorithm to locate its minimum.
+
+### Result and Discussion
+
+Evaluated the gradient of scalar fields using symbolic differentiation with SymPy and numerical computations using NumPy. Visualized scalar distributions using contour plots and their corresponding gradient vector fields using Matplotlib. Investigated the applications of gradient in temperature distribution and heat transfer, electric potential and electric fields, and gradient-based optimization. The geometrical interpretation of the gradient as the direction of maximum increase of a scalar field was studied.
