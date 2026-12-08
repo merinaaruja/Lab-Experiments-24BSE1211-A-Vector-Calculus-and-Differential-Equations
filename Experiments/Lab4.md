@@ -369,3 +369,5 @@ plt.show()
 ### Result
 
 Calculated the divergence and curl of a three-dimensional vector field using SymPy and visualized the original vector field and its curl using NumPy and Matplotlib. Also explored the applications of divergence and curl in fluid flow and magnetic fields.
+
+Link to collab file [Collab file:](https://colab.research.google.com/drive/1eTDfSAqADWrviDrDuhbXqBlSQoPjIThO?usp=sharing)
