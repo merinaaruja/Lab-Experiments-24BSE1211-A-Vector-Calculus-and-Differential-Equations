@@ -415,3 +415,6 @@ $$
 ### Result
 
 Evaluated the line integral of a vector field along a parametrized curve using SymPy, verified the result numerically using NumPy's trapezoidal rule, and visualized the path and vector field using Matplotlib. Also explored applications of line integrals in calculating work done by force and electric fields.
+
+Link to the collab [Collab link:](https://colab.research.google.com/drive/1bpwAkT1AqIilL1LJhUGLqP37wJcgLQgT?usp=sharing)
+
