@@ -563,3 +563,5 @@ Calculate its gradient and implement a simple gradient descent algorithm to loca
 ### Result and Discussion
 
 Evaluated the gradient of scalar fields using symbolic differentiation with SymPy and numerical computations using NumPy. Visualized scalar distributions using contour plots and their corresponding gradient vector fields using Matplotlib. Investigated the applications of gradient in temperature distribution and heat transfer, electric potential and electric fields, and gradient-based optimization. The geometrical interpretation of the gradient as the direction of maximum increase of a scalar field was studied.
+
+Link to collab file [Collab file :](https://colab.research.google.com/drive/1itZ06GzompoeeyuIfake23fZkA4TiHz_?usp=sharing)
