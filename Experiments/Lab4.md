@@ -1,11 +1,12 @@
 ## Experiment 4: Evaluating and Visualizing Divergence and Curl of a Vector Field (CO1)
 
 ### Aim
+
 To calculate the divergence and curl of a vector field using Python and visualize the vector field and its curl.
 
 ### Theory & Computational Context
 
-A vector field assigns a vector to every point in a region of space. For example, the velocity of a moving fluid can be represented by a vector field.
+A vector field assigns a vector to every point in a region of space. For example, the velocity of a moving fluid and the magnetic field around a current-carrying wire can be represented using vector fields.
 
 Consider a three-dimensional vector field:
 
@@ -51,8 +52,8 @@ $$
 **Python Libraries Used**
 
 - `SymPy`: To calculate partial derivatives, divergence and curl.
-- `NumPy`: To generate points in a three-dimensional grid.
-- `Matplotlib`: To visualize vector fields using 3D arrows.
+- `NumPy`: To generate numerical grid points.
+- `Matplotlib`: To visualize vector fields using arrows.
 
 ### Algorithm
 
@@ -123,6 +124,7 @@ CU, CV, CW = curl_function(X, Y, Z)
 # Step 8: Visualize the vector field and its curl
 fig = plt.figure(figsize=(12, 5))
 
+# Original vector field
 ax1 = fig.add_subplot(121, projection='3d')
 ax1.quiver(X, Y, Z, U, V, W, color='blue')
 ax1.set_title("Original Vector Field")
@@ -130,6 +132,7 @@ ax1.set_xlabel("X")
 ax1.set_ylabel("Y")
 ax1.set_zlabel("Z")
 
+# Curl vector field
 ax2 = fig.add_subplot(122, projection='3d')
 ax2.quiver(X, Y, Z, CU, CV, CW, color='red')
 ax2.set_title("Curl of Vector Field")
@@ -173,28 +176,33 @@ $$
 
 #### Application 1: Fluid Flow in a Pipe (Mechanical Engineering)
 
-Consider the velocity field of a fluid:
+**Problem Statement:**
+
+Consider the velocity field of a fluid flowing inside a pipe:
 
 $$
 \mathbf{V}=-y\mathbf{i}+x\mathbf{j}+0\mathbf{k}
 $$
 
-Find its divergence and curl.
+Determine its divergence and curl. Visualize the velocity field and interpret the results.
+
+**Python Program**
 
 ```{pyodide-python}
 import sympy as sp
 
+# Define symbolic variables
 x, y, z = sp.symbols('x y z')
 
-# Velocity field
+# Velocity field components
 P = -y
 Q = x
 R = 0
 
-# Divergence
+# Calculate divergence
 div_V = sp.diff(P, x) + sp.diff(Q, y) + sp.diff(R, z)
 
-# Curl
+# Calculate curl
 curl_V = (
     sp.diff(R, y) - sp.diff(Q, z),
     sp.diff(P, z) - sp.diff(R, x),
@@ -205,14 +213,49 @@ print("Divergence =", div_V)
 print("Curl =", curl_V)
 ```
 
-**Interpretation:**
+**Visualization of Fluid Flow**
+
+The following program plots the velocity vectors to show the circular motion of the fluid.
+
+```{pyodide-python}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Generate grid points
+x = np.linspace(-2, 2, 15)
+y = np.linspace(-2, 2, 15)
+
+X, Y = np.meshgrid(x, y)
+
+# Velocity components
+U = -Y
+V = X
+
+# Plot the velocity field
+plt.figure(figsize=(6, 6))
+plt.quiver(X, Y, U, V)
+
+plt.title("Circular Fluid Flow")
+plt.xlabel("X")
+plt.ylabel("Y")
+plt.axis("equal")
+plt.grid()
+plt.show()
+```
+
+**Observation and Interpretation**
 
 - Divergence is zero, indicating that the flow is incompressible.
 - Curl is $(0,0,2)$, indicating rotation about the z-axis.
+- The arrows form circular patterns, representing rotational fluid motion.
+
+**Engineering Relevance:** Divergence and curl are useful in studying fluid motion, circulation and flow behaviour in mechanical systems.
 
 #### Application 2: Magnetic Field Around a Current-Carrying Wire (ECE)
 
-A long straight wire carrying current produces a circular magnetic field around the wire.
+**Problem Statement:**
+
+A long, straight wire carrying an electric current produces a circular magnetic field around the wire.
 
 The magnetic field is given by:
 
@@ -229,11 +272,16 @@ $$
 k=\frac{\mu_0 I}{2\pi}
 $$
 
-For points away from the wire $(x^2+y^2\neq 0)$, calculate divergence and curl.
+Here, $\mu_0$ is the permeability of free space and $I$ is the current flowing through the wire.
+
+Find the divergence and curl of the magnetic field at points away from the wire and visualize the field.
+
+**Python Program**
 
 ```{pyodide-python}
 import sympy as sp
 
+# Define symbolic variables
 x, y, z, k = sp.symbols('x y z k')
 
 # Magnetic field components
@@ -241,12 +289,12 @@ P = -k*y/(x**2 + y**2)
 Q = k*x/(x**2 + y**2)
 R = 0
 
-# Divergence
+# Calculate divergence
 div_B = sp.simplify(
     sp.diff(P, x) + sp.diff(Q, y) + sp.diff(R, z)
 )
 
-# Curl
+# Calculate curl
 curl_B = (
     sp.simplify(sp.diff(R, y) - sp.diff(Q, z)),
     sp.simplify(sp.diff(P, z) - sp.diff(R, x)),
@@ -257,11 +305,50 @@ print("Divergence =", div_B)
 print("Curl =", curl_B)
 ```
 
-**Interpretation:**
+**Visualization of Magnetic Field**
+
+The following program shows the circular magnetic field around a straight current-carrying wire.
+
+```{pyodide-python}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Generate grid points
+x = np.linspace(-2, 2, 20)
+y = np.linspace(-2, 2, 20)
+
+X, Y = np.meshgrid(x, y)
+
+k = 1
+r2 = X**2 + Y**2
+
+# Avoid division by zero at the wire
+r2[r2 == 0] = np.nan
+
+# Magnetic field components
+U = -k * Y / r2
+V = k * X / r2
+
+# Plot the magnetic field
+plt.figure(figsize=(6, 6))
+plt.quiver(X, Y, U, V)
+
+plt.title("Magnetic Field Around a Current-Carrying Wire")
+plt.xlabel("X")
+plt.ylabel("Y")
+plt.axis("equal")
+plt.grid()
+plt.show()
+```
+
+**Observation and Interpretation**
 
 - Divergence is zero away from the wire, consistent with the absence of magnetic monopoles.
 - Curl is zero away from the wire in this idealized model.
-- The magnetic field circulates around the current-carrying wire. The current produces a concentrated curl along the wire itself.
+- The magnetic field vectors form circular patterns around the wire.
+- The direction of the magnetic field follows the right-hand rule.
+
+**Engineering Relevance:** Divergence and curl are important in understanding electromagnetic fields, magnetic field distributions and Maxwell's equations.
 
 ### Additional Exercises
 
@@ -281,4 +368,4 @@ print("Curl =", curl_B)
 
 ### Result
 
-Calculated the divergence and curl of a three-dimensional vector field using SymPy and visualized the original vector field and its curl using NumPy and Matplotlib. Also explored applications of divergence and curl in fluid flow and magnetic fields.
+Calculated the divergence and curl of a three-dimensional vector field using SymPy and visualized the original vector field and its curl using NumPy and Matplotlib. Also explored the applications of divergence and curl in fluid flow and magnetic fields.
