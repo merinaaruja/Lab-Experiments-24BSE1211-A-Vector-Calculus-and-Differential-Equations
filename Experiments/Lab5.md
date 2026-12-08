@@ -2,7 +2,7 @@
 
 ### Aim
 
-To evaluate the line integral of a vector field along a parametrized curve using Python and visualize the curve.
+To evaluate the line integral of a vector field along a parametrized curve using Python and visualize the path and vector field.
 
 ### Theory & Computational Context
 
@@ -21,16 +21,21 @@ $$
 \quad a\leq t\leq b.
 $$
 
-The line integral is
+The line integral is given by
 
 $$
 W=\int_C\mathbf{F}\cdot d\mathbf{r}
-=\int_a^b\mathbf{F}(\mathbf{r}(t))\cdot\mathbf{r}'(t)\,dt.
+$$
+
+or
+
+$$
+W=\int_a^b\mathbf{F}(\mathbf{r}(t))\cdot\mathbf{r}'(t)\,dt.
 $$
 
 Here,
 
-- $\mathbf{F}(\mathbf{r}(t))$ is the vector field along the path.
+- $\mathbf{F}(\mathbf{r}(t))$ is the vector field evaluated along the path.
 - $\mathbf{r}'(t)$ is the tangent vector to the path.
 - The dot product gives the component of the field in the direction of motion.
 - The integral gives the total work done along the path.
@@ -39,7 +44,7 @@ Here,
 
 - `SymPy`: Substitutes the curve, differentiates and evaluates the integral.
 - `NumPy`: Approximates the integral numerically.
-- `Matplotlib`: Plots the parametrized curve.
+- `Matplotlib`: Plots the parametrized curve and vector field.
 
 ### Algorithm
 
@@ -50,11 +55,11 @@ Here,
 5. Calculate the dot product of the field and tangent vector.
 6. Integrate the resulting expression over the given interval.
 7. Approximate the integral using the trapezoidal rule.
-8. Plot the parametrized curve.
+8. Plot the parametrized curve and vector field.
 
 ### Case Study
 
-Evaluate the line integral of
+Evaluate the line integral of the vector field
 
 $$
 \mathbf{F}(x,y,z)=xy\mathbf{i}+yz\mathbf{j}+zx\mathbf{k}
@@ -108,22 +113,35 @@ numerical_value = np.trapz(function(t_values), t_values)
 
 print("Numerical line integral =", numerical_value)
 
-# Step 9: Plot the parametrized curve
-x_values = np.sin(t_values)
-y_values = np.cos(t_values)
-z_values = t_values
+# Step 9: Evaluate the vector field along the curve
+X = np.sin(t_values)
+Y = np.cos(t_values)
+Z = t_values
 
-fig = plt.figure(figsize=(7, 5))
+U = X * Y
+V = Y * Z
+W = Z * X
+
+# Step 10: Plot the curve and vector field
+fig = plt.figure(figsize=(8, 5))
 ax = fig.add_subplot(111, projection='3d')
 
-ax.plot(x_values, y_values, z_values,
-        color='red', linewidth=2, label='Path of the particle')
+# Plot the parametrized curve
+ax.plot(X, Y, Z, color='red',
+        linewidth=2, label='Particle Path')
 
-ax.set_title("Parametrized Curve")
+# Plot vector field arrows along the curve
+ax.quiver(X[::25], Y[::25], Z[::25],
+          U[::25], V[::25], W[::25],
+          color='blue', length=0.2,
+          normalize=True)
+
+ax.set_title("Vector Field Along a Parametrized Curve")
 ax.set_xlabel("X")
 ax.set_ylabel("Y")
 ax.set_zlabel("Z")
 ax.legend()
+
 plt.show()
 ```
 
@@ -136,7 +154,8 @@ W=\int_0^\pi
 \mathbf{F}(\mathbf{r}(t))\cdot\mathbf{r}'(t)\,dt.
 $$
 
-- The parametrized curve represents the path followed by the particle.
+- The red curve represents the path followed by the particle.
+- The blue arrows represent the vector field along the path.
 - The tangent vector gives the direction of motion.
 - The dot product measures the component of the vector field in the direction of motion.
 - The line integral gives the total work done along the path.
@@ -170,6 +189,7 @@ Determine the work done by the force along the given path.
 ```{pyodide-python}
 import sympy as sp
 
+# Define symbolic variables
 t, x, y, z = sp.symbols('t x y z')
 
 # Define the force field
@@ -184,23 +204,73 @@ F_r = F.subs({x: r[0], y: r[1], z: r[2]})
 # Find the tangent vector
 dr = sp.diff(r, t)
 
-# Calculate the integrand and work
+# Calculate the integrand
 integrand = sp.expand(F_r.dot(dr))
+
+# Calculate the work done
 work = sp.integrate(integrand, (t, 0, 1))
 
+print("Force along the path =", F_r)
+print("Tangent vector =", dr)
 print("Integrand =", integrand)
 print("Work done =", work)
 ```
 
+**Visualization of Force Field Along the Particle's Path**
+
+The following program plots the path followed by the particle and the force vectors acting on it.
+
+```{pyodide-python}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Generate values of the parameter
+t_values = np.linspace(0, 1, 10)
+
+# Coordinates of the particle's path
+X = t_values
+Y = t_values**2
+Z = t_values**3
+
+# Force components along the path
+U = 2 * X * Y
+V = X**2 - Y**2
+W = Z
+
+# Create 3D plot
+fig = plt.figure(figsize=(7, 5))
+ax = fig.add_subplot(111, projection='3d')
+
+# Plot the particle's path
+ax.plot(X, Y, Z, color='red',
+        linewidth=2, label='Particle Path')
+
+# Plot force vectors
+ax.quiver(X, Y, Z, U, V, W,
+          color='blue', length=0.15,
+          normalize=True)
+
+ax.set_title("Force Field Along Particle's Path")
+ax.set_xlabel("X")
+ax.set_ylabel("Y")
+ax.set_zlabel("Z")
+ax.legend()
+
+plt.show()
+```
+
 **Observation and Interpretation**
 
-The work done is
+The work done by the force field is
 
 $$
 W=\frac{7}{6}.
 $$
 
-The line integral gives the total work done by the force as the particle moves along the given path.
+- The red curve represents the path followed by the particle.
+- The blue arrows represent the force acting on the particle at different points.
+- The direction of each arrow indicates the direction of the force.
+- The line integral calculates the total work done by the force along the path.
 
 **Engineering Relevance:** Line integrals are used in mechanics to calculate work done by variable forces along a path.
 
@@ -229,6 +299,7 @@ Determine the line integral of the electric field along the given path.
 ```{pyodide-python}
 import sympy as sp
 
+# Define symbolic variables
 t, x, y, z = sp.symbols('t x y z')
 
 # Define the electric field
@@ -243,14 +314,59 @@ E_r = E.subs({x: r[0], y: r[1], z: r[2]})
 # Find the tangent vector
 dr = sp.diff(r, t)
 
-# Calculate the integrand and line integral
+# Calculate the integrand
 integrand = sp.expand(E_r.dot(dr))
+
+# Calculate the line integral
 work = sp.integrate(integrand, (t, 0, 1))
 
 print("Electric field along the path =", E_r)
 print("Tangent vector =", dr)
 print("Integrand =", integrand)
 print("Line integral =", work)
+```
+
+**Visualization of Electric Field Along the Particle's Path**
+
+The following program plots the particle's path and the electric field vectors along it.
+
+```{pyodide-python}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Generate values of the parameter
+t_values = np.linspace(0, 1, 10)
+
+# Coordinates of the particle's path
+X = t_values
+Y = t_values**2
+Z = t_values**3
+
+# Electric field components along the path
+U = Y * Z
+V = X * Z
+W = X * Y
+
+# Create 3D plot
+fig = plt.figure(figsize=(7, 5))
+ax = fig.add_subplot(111, projection='3d')
+
+# Plot the particle's path
+ax.plot(X, Y, Z, color='red',
+        linewidth=2, label='Particle Path')
+
+# Plot electric field vectors
+ax.quiver(X, Y, Z, U, V, W,
+          color='green', length=0.15,
+          normalize=True)
+
+ax.set_title("Electric Field Along Particle's Path")
+ax.set_xlabel("X")
+ax.set_ylabel("Y")
+ax.set_zlabel("Z")
+ax.legend()
+
+plt.show()
 ```
 
 **Observation and Interpretation**
@@ -266,12 +382,17 @@ Therefore, the field is conservative.
 The line integral is
 
 $$
-W=\phi(1,1,1)-\phi(0,0,0)=1.
+\int_C\mathbf{E}\cdot d\mathbf{r}
+=
+\phi(1,1,1)-\phi(0,0,0)=1.
 $$
 
-The result is independent of the path because the electric field is conservative.
+- The red curve represents the path followed by the particle.
+- The green arrows represent the electric field at different points along the path.
+- The arrows indicate the direction of the electric field.
+- The line integral gives the work done by the electric field per unit charge along the path.
 
-**Engineering Relevance:** Line integrals are used in electrical engineering to calculate work and potential differences associated with electric fields. For a unit charge, the line integral gives the corresponding potential difference in magnitude; the sign depends on the work convention.
+**Engineering Relevance:** Line integrals are used in electrical engineering to calculate work per unit charge and potential differences associated with electric fields. For a charge $q$, the work done by the electric field is $q\int_C\mathbf{E}\cdot d\mathbf{r}$.
 
 ### Additional Exercises
 
@@ -285,10 +406,12 @@ The result is independent of the path because the electric field is conservative
 
    $$\mathbf{F}=y\mathbf{i}+x\mathbf{j}$$
 
-   along the curve $\mathbf{r}(t)=t\mathbf{i}+t^2\mathbf{j}$ for $0\leq t\leq 1$.
+   along the curve
+
+   $$\mathbf{r}(t)=t\mathbf{i}+t^2\mathbf{j},\quad 0\leq t\leq 1.$$
 
 3. Modify the main program by changing the parametrized curve and observe how the line integral is evaluated.
 
 ### Result
 
-Evaluated the line integral of a vector field along a parametrized curve using SymPy, verified the result numerically using NumPy's trapezoidal rule, and visualized the path using Matplotlib. Also explored applications of line integrals in calculating work done by force and electric fields.
+Evaluated the line integral of a vector field along a parametrized curve using SymPy, verified the result numerically using NumPy's trapezoidal rule, and visualized the path and vector field using Matplotlib. Also explored applications of line integrals in calculating work done by force and electric fields.
